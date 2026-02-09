@@ -1,0 +1,6 @@
+[submodule "LIBERO"]
+	path = LIBERO
+	url = https://github.com/Lifelong-Robot-Learning/LIBERO.git
+[submodule "SmoothCache"]
+	path = SmoothCache
+	url = https://github.com/Roblox/SmoothCache.git
