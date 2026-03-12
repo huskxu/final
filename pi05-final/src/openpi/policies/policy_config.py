@@ -51,10 +51,28 @@ def create_trained_policy(
     weight_path = os.path.join(checkpoint_dir, "model.safetensors")
     is_pytorch = os.path.exists(weight_path)
 
+    # 提前确定 device，用于 NPU 时使用纯 bfloat16（310P 不支持 bfloat16->float32 cast）
+    if is_pytorch and pytorch_device is None:
+        try:
+            import torch
+
+            if hasattr(torch, "npu") and torch.npu.is_available():
+                pytorch_device = "npu:0"
+            elif torch.cuda.is_available():
+                pytorch_device = "cuda"
+            else:
+                pytorch_device = "cpu"
+        except ImportError:
+            pytorch_device = "cpu"
+
     logging.info("Loading model...")
     if is_pytorch:
         model = train_config.model.load_pytorch(train_config, weight_path)
-        model.paligemma_with_expert.to_bfloat16_for_selected_params("bfloat16")
+        is_npu = pytorch_device and "npu" in str(pytorch_device)
+        # NPU 310P 不支持 bfloat16（Cast 报错），必须用 float32
+        model.paligemma_with_expert.to_bfloat16_for_selected_params(
+            "float32" if is_npu else "bfloat16"
+        )
         if pytorch_llm_int8:
             if hasattr(model, "apply_llm_int8"):
                 counts = model.apply_llm_int8(
@@ -81,15 +99,6 @@ def create_trained_policy(
         if data_config.asset_id is None:
             raise ValueError("Asset id is required to load norm stats.")
         norm_stats = _normalize.load(checkpoint_dir / "assets" / data_config.asset_id)
-
-    # Determine the device to use for PyTorch models
-    if is_pytorch and pytorch_device is None:
-        try:
-            import torch
-
-            pytorch_device = "cuda" if torch.cuda.is_available() else "cpu"
-        except ImportError:
-            pytorch_device = "cpu"
 
     return _policy.Policy(
         model,

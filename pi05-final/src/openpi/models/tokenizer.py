@@ -3,7 +3,6 @@ import os
 
 import jax
 import numpy as np
-import orbax.checkpoint as ocp
 import sentencepiece
 from transformers import AutoProcessor
 
@@ -259,6 +258,8 @@ class FSQTokenizer:
         # Split step from path
         step = int(tok_path.split("/")[-1])
         base_path = tok_path.rsplit("/", 1)[0]
+
+        import orbax.checkpoint as ocp
 
         mgr = ocp.CheckpointManager(
             base_path,

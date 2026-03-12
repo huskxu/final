@@ -1,0 +1,21 @@
+/home/xyh/miniconda3/envs/pi0_ascend/lib/python3.11/site-packages/torch_npu/utils/collect_env.py:59: UserWarning: Warning: The /usr/local/Ascend/ascend-toolkit/latest owner does not match the current owner.
+  warnings.warn(f"Warning: The {path} owner does not match the current owner.")
+/home/xyh/miniconda3/envs/pi0_ascend/lib/python3.11/site-packages/torch_npu/utils/collect_env.py:59: UserWarning: Warning: The /usr/local/Ascend/ascend-toolkit/8.0.0/x86_64-linux/ascend_toolkit_install.info owner does not match the current owner.
+  warnings.warn(f"Warning: The {path} owner does not match the current owner.")
+Traceback (most recent call last):
+  File "/home/xyh/workspace/final/pi05-final/scripts/profile_latency.py", line 438, in <module>
+    main()
+  File "/home/xyh/workspace/final/pi05-final/scripts/profile_latency.py", line 366, in main
+    from openpi.policies import policy_config as _policy_config
+  File "/home/xyh/workspace/final/pi05-final/src/openpi/policies/policy_config.py", line 9, in <module>
+    from openpi.training import config as _config
+  File "/home/xyh/workspace/final/pi05-final/src/openpi/training/config.py", line 45, in <module>
+    import openpi.models.model as _model
+  File "/home/xyh/workspace/final/pi05-final/src/openpi/models/model.py", line 69, in <module>
+    from openpi.models_pytorch import pi0_pytorch
+  File "/home/xyh/workspace/final/pi05-final/src/openpi/models_pytorch/pi0_pytorch.py", line 10, in <module>
+    from openpi.models_pytorch.gemma_pytorch import PaliGemmaWithExpertModel
+  File "/home/xyh/workspace/final/pi05-final/src/openpi/models_pytorch/gemma_pytorch.py", line 5, in <module>
+    from transformers import GemmaForCausalLM
+ImportError: cannot import name 'GemmaForCausalLM' from 'transformers' (/home/xyh/miniconda3/envs/pi0_ascend/lib/python3.11/site-packages/transformers/__init__.py)
+[ERROR] 2026-03-05-09:23:58 (PID:617397, Device:-1, RankID:-1) ERR99999 UNKNOWN application exception

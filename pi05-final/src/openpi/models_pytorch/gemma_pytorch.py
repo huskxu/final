@@ -1,6 +1,8 @@
-from typing import Literal
+from typing import Any, Literal
 
-import pytest
+# 必须在 transformers 之前导入，否则 transformers 的 patched modeling_gemma 会循环导入
+import openpi.models_pytorch.autoprune_utils  # noqa: F401
+
 import torch
 from torch import nn
 from transformers import GemmaForCausalLM
@@ -41,6 +43,7 @@ class PaliGemmaWithExpertModel(nn.Module):
         vlm_config_hf.vision_config.projection_dim = 2048
         vlm_config_hf.vision_config.projector_hidden_act = "gelu_fast"
         vlm_config_hf.vision_config.torch_dtype = "float32"
+        vlm_config_hf.vision_config._attn_implementation = "eager"  # NPU 不支持 SDPA，使用 eager attention
 
         action_expert_config_hf = CONFIG_MAPPING["gemma"](
             head_dim=action_expert_config.head_dim,
@@ -62,7 +65,13 @@ class PaliGemmaWithExpertModel(nn.Module):
 
         self.to_bfloat16_for_selected_params(precision)
 
-    def to_bfloat16_for_selected_params(self, precision: Literal["bfloat16", "float32"] = "bfloat16"):
+    def to_bfloat16_for_selected_params(
+        self,
+        precision: Literal["bfloat16", "float32"] = "bfloat16",
+        *,
+        keep_float32_params: bool = True,
+    ):
+        """keep_float32_params=False 时全部用 bfloat16，适用于 NPU（310P 不支持 bfloat16->float32 cast）"""
         if precision == "bfloat16":
             self.to(dtype=torch.bfloat16)
         elif precision == "float32":
@@ -70,6 +79,9 @@ class PaliGemmaWithExpertModel(nn.Module):
             return
         else:
             raise ValueError(f"Invalid precision: {precision}")
+
+        if not keep_float32_params:
+            return
 
         params_to_keep_float32 = [
             "vision_tower.vision_model.embeddings.patch_embedding.weight",
@@ -116,7 +128,7 @@ class PaliGemmaWithExpertModel(nn.Module):
         self,
         attention_mask: torch.Tensor | None = None,
         position_ids: torch.LongTensor | None = None,
-        past_key_values: list[torch.FloatTensor] | pytest.Cache | None = None,
+        past_key_values: list[torch.FloatTensor] | Any | None = None,
         inputs_embeds: list[torch.FloatTensor] | None = None,
         use_cache: bool | None = None,
         adarms_cond: list[torch.Tensor] | None = None,

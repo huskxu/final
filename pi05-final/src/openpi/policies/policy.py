@@ -92,6 +92,12 @@ class Policy(BasePolicy):
         self._pytorch_device = pytorch_device
 
         if self._is_pytorch_model:
+            # NPU 310P: 禁用 JIT 编译，避免 Conv2d 等 format cast 触发 TransData 不支持错误
+            if pytorch_device and "npu" in str(pytorch_device):
+                import torch_npu
+
+                torch_npu.npu.set_compile_mode(jit_compile=False)
+                torch_npu.npu.set_mm_bmm_format_nd(True)  # Linear 用 ND 格式，跳过 format cast
             self._model = self._model.to(pytorch_device)
             self._model.eval()
             self._sample_actions = model.sample_actions

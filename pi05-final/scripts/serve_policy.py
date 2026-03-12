@@ -89,6 +89,9 @@ class Args:
     smoothcache_schedule: str | None = None
     smoothcache_verbose: bool = False
 
+    # PyTorch 设备 (cuda:0, npu:0, cpu)，默认自动选择
+    pytorch_device: str | None = None
+
 
 # Default checkpoints that should be used for each environment.
 DEFAULT_CHECKPOINT: dict[EnvMode, Checkpoint] = {
@@ -116,6 +119,7 @@ def create_default_policy(
     *,
     default_prompt: str | None = None,
     sample_kwargs: dict | None = None,
+    pytorch_device: str | None = None,
     pytorch_llm_w8a16: bool = False,
     pytorch_llm_w8a16_verbose: bool = False,
     pytorch_llm_int8: bool = False,
@@ -129,6 +133,7 @@ def create_default_policy(
             checkpoint.dir,
             default_prompt=default_prompt,
             sample_kwargs=sample_kwargs,
+            pytorch_device=pytorch_device,
             pytorch_llm_w8a16=pytorch_llm_w8a16,
             pytorch_llm_w8a16_verbose=pytorch_llm_w8a16_verbose,
             pytorch_llm_int8=pytorch_llm_int8,
@@ -178,6 +183,7 @@ def create_policy(args: Args) -> _policy.Policy:
                 args.policy.dir,
                 default_prompt=args.default_prompt,
                 sample_kwargs=sample_kwargs,
+                pytorch_device=args.pytorch_device,
                 pytorch_llm_w8a16=args.pytorch_llm_w8a16,
                 pytorch_llm_w8a16_verbose=args.pytorch_llm_w8a16_verbose,
                 pytorch_llm_int8=args.pytorch_llm_int8,
@@ -189,6 +195,7 @@ def create_policy(args: Args) -> _policy.Policy:
                 args.env,
                 default_prompt=args.default_prompt,
                 sample_kwargs=sample_kwargs,
+                pytorch_device=args.pytorch_device,
                 pytorch_llm_w8a16=args.pytorch_llm_w8a16,
                 pytorch_llm_w8a16_verbose=args.pytorch_llm_w8a16_verbose,
                 pytorch_llm_int8=args.pytorch_llm_int8,
